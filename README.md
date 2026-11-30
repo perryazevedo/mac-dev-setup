@@ -365,6 +365,7 @@ Order matters: bootstrap first (it installs `mise`, `gh`, `pass-cli`), sign-ins 
 - **Bun installation**: Bun is installed via `mise use -g bun@latest`, not Homebrew. This is the recommended way to install bun.
 - **Mise config not trusted**: The bootstrap script should handle this automatically. If you see trust errors, run `mise trust` in the repo directory.
 - **`command not found: corepack`**: Node 25 and later do not ship corepack (`node@lts`, 24 today, still does). Run `npm install -g corepack`, then `corepack enable`.
+- **A cask fails during bootstrap (`brew bundle`)**: an app you installed by hand before bootstrap makes its cask fail, because the app already exists. Bootstrap now carries on to the Dock and Hot Corners prompts and prints a warning again after "Bootstrap complete." with the retry command (`brew bundle --file=<repo>/Brewfile`). The app you installed is left as it is.
 - **Tools not available after bootstrap**: After running bootstrap, start a new terminal session (or run `exec zsh`) so that mise and other tools are activated. The bootstrap script adds hooks to `~/.zshrc`, but they only load in new shells.
 - **Homebrew not found in terminal**: The setup adds Homebrew to both `~/.zprofile` and `~/.zshrc` for compatibility. If `brew` isn't available, try starting a new terminal or running `eval "$(/opt/homebrew/bin/brew shellenv)"` manually.
 - **`command not found: origin` / `pass-cli` / `claude`**: Ensure `~/.local/bin` is on your PATH (`export PATH="$HOME/.local/bin:$PATH"`).
