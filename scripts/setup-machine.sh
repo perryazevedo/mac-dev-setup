@@ -661,8 +661,10 @@ step_client() {
   echo
   say "Manual steps (Homebrew cannot do these):"
   say "   1) WireGuard: install from the Mac App Store (the official client has no Homebrew cask),"
-  say "      then import the profile exported from the Firewalla app and test it from a phone"
-  say "      hotspot, not home Wi-Fi."
+  say "      then import the profile exported from the Firewalla app. In the tunnel's [Interface]"
+  say "      section add MTU = 1280 (the default 1420 stalls large responses on hotel, hotspot and"
+  say "      some cellular networks, while SSH keeps working). Test it from a phone hotspot,"
+  say "      not home Wi-Fi."
   say "   2) Slack, Obsidian, Claude: open each once and sign in; point Obsidian at the vault."
   say "   3) mosh needs mosh-server on each host and UDP 60000-61000 reachable over the VPN."
   say "      Over a non-login ssh the host's PATH may lack Homebrew; if mosh says 'command not"

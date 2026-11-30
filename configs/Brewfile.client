@@ -13,3 +13,4 @@ cask "claude"           # Claude desktop app (also in the main Brewfile)
 # Not installable with Homebrew, so listed as manual steps by the script:
 #   WireGuard client  Mac App Store only (no cask). The Homebrew `wireguard-tools`
 #                     formula is the CLI, not the app that imports Firewalla profiles.
+#                     Set MTU = 1280 in the profile: see manual step 1 in setup-machine.sh.

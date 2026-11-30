@@ -1,3 +1,5 @@
+# commit.gpgsign = true (below) makes EVERY commit fail on a machine with no signing key.
+# Copy this file to ~/.gitconfig only after a key exists.
 [user]
 	name = Your Name
 	email = you@example.com
