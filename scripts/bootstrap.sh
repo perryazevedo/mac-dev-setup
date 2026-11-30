@@ -181,7 +181,11 @@ fi
 
 # Remaining formulae and casks
 echo ">> Installing Brewfile packages (idempotent)…"
-brew bundle --file="$REPO_ROOT/Brewfile"
+brew_bundle_failed=0
+brew bundle --file="$REPO_ROOT/Brewfile" || brew_bundle_failed=1
+if [[ "$brew_bundle_failed" -eq 1 ]]; then
+  echo ">> Warning: some Brewfile entries failed; the lines above name them. Carrying on."
+fi
 
 # Optional macOS Dock prefs. Restart Dock once if anything changed.
 # Hot corner values: 2=Mission Control, 4=Desktop, 5=Start Screen Saver. Modifier 0 = none.
@@ -229,6 +233,10 @@ if [[ "$dock_restart" -eq 1 ]]; then
 fi
 
 echo ">> Bootstrap complete."
+if [[ "$brew_bundle_failed" -eq 1 ]]; then
+  echo ">> Warning: some Brewfile entries failed; the lines above name them. Retry with:"
+  echo "   brew bundle --file=$REPO_ROOT/Brewfile"
+fi
 echo "   Start a new terminal (or run \`exec zsh\`), then:"
 echo "   1) gh auth login && gh auth setup-git"
 echo "   2) origin auth login"
@@ -237,6 +245,7 @@ echo "   4) proton-drive auth login"
 echo "   5) claude / grok / codex  (browser login on first launch)"
 echo "   6) mise use -g ruby@latest"
 echo "   7) mise use -g node@lts && mise use -g bun@latest && corepack enable"
+echo "      (Node 25 and later do not ship corepack: run 'npm install -g corepack' before 'corepack enable'; node@lts, 24 today, still ships it)"
 echo "   8) brew services start postgresql@16 && brew services start redis"
 echo "   9) ./scripts/setup-machine.sh  (SSH hosts, git identity, PATH, mise pins, secrets env file)"
 echo "   Drift check later: ./scripts/doctor.sh"

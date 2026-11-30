@@ -14,7 +14,7 @@ Uses **Homebrew** for system packages, **Mise** as the unified runtime/version m
 xcode-select --install || true
 
 # 1) Clone and run bootstrap
-git clone https://your.git.host/you/mac-dev-setup.git
+git clone https://github.com/perryazevedo/mac-dev-setup.git
 cd mac-dev-setup
 ./scripts/bootstrap.sh
 # Bootstrap installs Homebrew packages (Brewfile), shell hooks, and native CLIs.
@@ -34,6 +34,8 @@ mise use -g ruby@latest
 mise use -g node@lts
 mise use -g bun@latest
 corepack enable   # pnpm/yarn shims
+# Node 25 and later do not ship corepack, so `corepack enable` fails there with
+# "command not found". Run `npm install -g corepack` first. `node@lts` (24 today) still ships it.
 
 # 4) Start services
 brew services start postgresql@16
@@ -186,6 +188,7 @@ Ensure you've installed **Xcode** (full app) from the App Store and opened it on
 
 ```zsh
 # Add to ~/.zshrc (or ~/.zprofile for login shells)
+# Replace $HOME/mac-dev-setup with the path where you cloned this repo.
 [ -f "$HOME/mac-dev-setup/scripts/android-env.zsh" ] && source "$HOME/mac-dev-setup/scripts/android-env.zsh"
 ```
 
@@ -208,6 +211,8 @@ gh auth setup-git
 ```
 
 If you use 1Password’s SSH/GPG agent, follow 1Password docs and skip `gpg` key generation here. A `1password` / `1password-cli` pair is commented in the Brewfile.
+
+**Signing key first:** `commit.gpgsign = true` makes every commit fail on a machine with no signing key. Copy `.gitconfig.sample` only after a key exists (or after you have set `commit.gpgsign` to `false` in the copy).
 
 Copy `.gitconfig.sample` to `~/.gitconfig` if you are starting from scratch. `scripts/setup-machine.sh` then sets `user.name` and per-folder commit emails for you (see [Machine setup](#machine-setup)); with that model the global `user.email` is an optional default (`GIT_EMAIL`) that the per-folder entries override.
 
@@ -268,7 +273,7 @@ git diff claude/deny-rules.json    # read every added line before committing
 
 `./scripts/setup-machine.sh --client` is for the laptop you travel with. Homebrew installs what it can (`configs/Brewfile.client`): **tmux**, **mosh**, **gh**, **Obsidian**, **Slack**, and the **Claude** desktop app. It uses `--no-upgrade`, so a re-run installs only what is missing and never upgrades anything. Then it lists what only you can do:
 
-- **WireGuard client**: Mac App Store only (there is no Homebrew cask; the `wireguard-tools` formula is the CLI, not the app that imports Firewalla profiles). Install it, import the profile from the Firewalla app, and test it from a phone hotspot.
+- **WireGuard client**: Mac App Store only (there is no Homebrew cask; the `wireguard-tools` formula is the CLI, not the app that imports Firewalla profiles). Install it, import the profile from the Firewalla app, add `MTU = 1280` to the tunnel's `[Interface]` section, and test it from a phone hotspot. The default MTU (1420) stalls large responses on hotel, hotspot and some cellular networks, while SSH keeps working: the server answers `200` and then no bytes of the page arrive.
 - Sign in to Slack, Obsidian and Claude once, and point Obsidian at the vault.
 - `mosh` needs `mosh-server` on each host and UDP 60000–61000 reachable over the VPN. If mosh reports `mosh-server: command not found`, the host's non-login PATH lacks Homebrew; pass `--server=/opt/homebrew/bin/mosh-server`.
 
@@ -279,9 +284,10 @@ If a client has an old `~/.config/claude/env`, the step warns about it and leave
 Do this on the client, at home, the day before you leave. Every box must be ticked on the network you will actually travel on (a phone hotspot), not on home Wi-Fi.
 
 - [ ] **WireGuard profile imported from the Firewalla app and tested from a phone hotspot.** Turn Wi-Fi off on the laptop, join the phone's hotspot, bring the tunnel up. If it connects only on home Wi-Fi it proves nothing.
+- [ ] **The WireGuard profile has `MTU = 1280`.** Open the tunnel in the WireGuard app, choose Edit, and check that the `[Interface]` section has `MTU = 1280`. Without it, `ssh` works but large web pages hang.
 - [ ] **`ssh` to each host works over the tunnel.** One command per alias in `machine.conf` (two is the documented shape): `ssh -o ConnectTimeout=5 <alias> true && echo ok`. It must not ask for a password; if it does, run `ssh-copy-id <alias>` while still at home.
 - [ ] **The agent-server session is visible in the Claude app.** Open the Claude app on the laptop and on the phone and confirm the server's session is listed and answers.
-- [ ] **The status page loads over the VPN, with its token from the password manager.** Open it through the tunnel and paste the token from the password manager. The token is never in this repo, `machine.conf`, or the env file.
+- [ ] **The status page loads in full over the VPN, with its token from the password manager.** From the phone hotspot, with the tunnel up, load the whole page in a browser (not just a `curl` that gets the headers) and paste the token from the password manager. The status page is plain `http`, so a browser that upgrades to `https` must be told to allow `http` for it. If `ssh` works but the page hangs or resets, the cause is the MTU: see the box above. The token is never in this repo, `machine.conf`, or the env file.
 
 If a box will not tick, fix it now. Things to check first: that the WireGuard profile on the client is the one the Firewalla app currently shows, that the host still has the address pinned in `machine.conf` (the DHCP reservation), and that Remote Login is still on.
 
@@ -358,7 +364,9 @@ Order matters: bootstrap first (it installs `mise`, `gh`, `pass-cli`), sign-ins 
 - **Docker performance**: Try **OrbStack** first; if you prefer FOSS, **Colima** is solid (`brew install colima`).
 - **Bun installation**: Bun is installed via `mise use -g bun@latest`, not Homebrew. This is the recommended way to install bun.
 - **Mise config not trusted**: The bootstrap script should handle this automatically. If you see trust errors, run `mise trust` in the repo directory.
-- **`command not found: corepack` or tools not available**: After running bootstrap, start a new terminal session (or run `exec zsh`) so that mise and other tools are activated. The bootstrap script adds hooks to `~/.zshrc`, but they only load in new shells.
+- **`command not found: corepack`**: Node 25 and later do not ship corepack (`node@lts`, 24 today, still does). Run `npm install -g corepack`, then `corepack enable`.
+- **A cask fails during bootstrap (`brew bundle`)**: an app you installed by hand before bootstrap makes its cask fail, because the app already exists. Bootstrap now carries on to the Dock and Hot Corners prompts and prints a warning again after "Bootstrap complete." with the retry command (`brew bundle --file=<repo>/Brewfile`). The app you installed is left as it is.
+- **Tools not available after bootstrap**: After running bootstrap, start a new terminal session (or run `exec zsh`) so that mise and other tools are activated. The bootstrap script adds hooks to `~/.zshrc`, but they only load in new shells.
 - **Homebrew not found in terminal**: The setup adds Homebrew to both `~/.zprofile` and `~/.zshrc` for compatibility. If `brew` isn't available, try starting a new terminal or running `eval "$(/opt/homebrew/bin/brew shellenv)"` manually.
 - **`command not found: origin` / `pass-cli` / `claude`**: Ensure `~/.local/bin` is on your PATH (`export PATH="$HOME/.local/bin:$PATH"`).
 - **`command not found: grok`**: Ensure `~/.grok/bin` is on your PATH. The Grok installer usually adds this itself.
