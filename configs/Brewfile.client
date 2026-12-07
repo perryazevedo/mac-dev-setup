@@ -6,8 +6,8 @@ brew "tmux"             # sessions that survive a dropped connection
 brew "mosh"             # roaming shell for flaky hotel / hotspot links
 brew "gh"               # GitHub CLI (also in the main Brewfile)
 
-cask "obsidian"         # notes
-cask "slack"            # chat
+cask "obsidian"         # notes (also in the main Brewfile)
+cask "slack"            # chat (also in the main Brewfile)
 cask "claude"           # Claude desktop app (also in the main Brewfile)
 
 # Not installable with Homebrew, so listed as manual steps by the script:

@@ -209,6 +209,20 @@ if [[ -t 0 ]]; then
   esac
 
   echo
+  echo ">> With auto-hide on, the Dock stays hidden until the pointer reaches the bottom of the screen."
+  read -r -p ">> Hide the Dock automatically? [Y/n] " autohide_reply || autohide_reply=""
+  case "$autohide_reply" in
+    [nN]|[nN][oO])
+      echo ">> Dock left as it is (auto-hide unchanged)"
+      ;;
+    *)
+      defaults write com.apple.dock autohide -bool true
+      dock_restart=1
+      echo ">> Dock set to hide automatically"
+      ;;
+  esac
+
+  echo
   echo ">> Hot Corners: top-left Screen Saver, top-right Desktop, bottom-right Mission Control."
   echo ">> Bottom-left is left unchanged. Open apps still appear in the Dock while running."
   read -r -p ">> Apply those Hot Corners? [Y/n] " corners_reply || corners_reply=""
@@ -244,8 +258,8 @@ echo "   3) pass-cli login"
 echo "   4) proton-drive auth login"
 echo "   5) claude / grok / codex  (browser login on first launch)"
 echo "   6) mise use -g ruby@latest"
-echo "   7) mise use -g node@lts && mise use -g bun@latest && corepack enable"
-echo "      (Node 25 and later do not ship corepack: run 'npm install -g corepack' before 'corepack enable'; node@lts, 24 today, still ships it)"
+echo "   7) mise use -g node@lts && mise use -g bun@latest && npm install -g corepack && corepack enable"
+echo "      (Node 25 and later, including the current LTS, do not ship corepack, so install it first)"
 echo "   8) brew services start postgresql@16 && brew services start redis"
 echo "   9) ./scripts/setup-machine.sh  (SSH hosts, git identity, PATH, mise pins, secrets env file)"
 echo "   Drift check later: ./scripts/doctor.sh"

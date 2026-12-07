@@ -55,24 +55,30 @@ cask "grok-bot"         # Grok Bot desktop
 cask "codex"            # OpenAI Codex CLI
 cask "linear"           # issue tracker
 cask "figma"            # collaborative design tool
-cask "visual-studio-code" # secondary editor / ecosystem fallback
 cask "zed"              # ultra-fast minimal editor
 cask "tableplus"        # DB GUI
 # cask "postico"        # (optional) Postgres GUI, if you prefer Postico
+cask "brave-browser"    # web browser
+cask "google-chrome"    # web browser
+cask "firefox@developer-edition"  # web browser (Firefox Developer Edition)
+cask "obsidian"         # notes
+cask "telegram"         # messaging (native macOS app, not telegram-desktop)
+cask "1password"        # password manager
+cask "slack"            # team chat
+cask "signal"           # encrypted messaging
+
+# --- Proton ---
+cask "proton-pass"         # password manager
+cask "protonvpn"           # VPN client
+cask "proton-drive"        # cloud storage
+cask "proton-mail"         # Mail + Calendar
 
 # --- Fonts ---
 cask "font-meslo-lg-nerd-font"  # Nerd Font for Starship/Ghostty icons
 
 # --- Personal Apps (optional, uncomment as needed) ---
 # cask "affinity"            # design / photo editing suite
-# cask "1password"           # password manager
 # cask "1password-cli"       # 1Password CLI (`op`)
-# cask "proton-pass"         # password manager
-# cask "protonvpn"           # VPN client
-# cask "proton-drive"        # cloud storage
-# cask "proton-mail"         # Mail + Calendar
 # cask "proton-mail-bridge"  # IMAP/SMTP bridge for Mail.app
-# cask "slack"
 # cask "notion"
 # cask "iterm2"              # Terminal.app alternative (Ghostty is the default)
-# cask "signal"              # encrypted messaging
