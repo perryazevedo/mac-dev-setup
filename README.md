@@ -20,6 +20,7 @@ cd mac-dev-setup
 # Bootstrap installs Homebrew packages (Brewfile), shell hooks, and native CLIs.
 # After bootstrap, start a new terminal session (or run `exec zsh`) for tools to be available.
 # You will be asked whether to clear pinned Dock apps / hide recents (default: yes),
+# whether to hide the Dock automatically (default: yes),
 # and whether to set Hot Corners (Screen Saver, Desktop, Mission Control) (default: yes).
 
 # 2) Sign in to CLIs (browser flows)
@@ -33,9 +34,9 @@ proton-drive auth login
 mise use -g ruby@latest
 mise use -g node@lts
 mise use -g bun@latest
-corepack enable   # pnpm/yarn shims
-# Node 25 and later do not ship corepack, so `corepack enable` fails there with
-# "command not found". Run `npm install -g corepack` first. `node@lts` (24 today) still ships it.
+npm install -g corepack && corepack enable   # pnpm/yarn shims
+# Node 25 and later, including the current LTS, do not ship corepack, so a bare
+# `corepack enable` fails with "command not found". Install corepack first.
 
 # 4) Start services
 brew services start postgresql@16
@@ -65,7 +66,9 @@ On a machine that was set up before this repo was updated, run `./scripts/doctor
 - Prompt: **Starship** with sensible defaults (`configs/starship.toml`).
 - Zsh plugins: **zsh-autosuggestions**, **zsh-syntax-highlighting**.
 - Shell aliases: `ls`/`ll`/`la` → **eza** with icons; smart `cd` via **zoxide** (`z`).
-- Editors: **Cursor** (with `cursor` shell command), **VS Code**, **Zed**.
+- Editors: **Cursor** (with `cursor` shell command) and **Zed**.
+- Browsers: **Brave**, **Chrome**, **Firefox Developer Edition**.
+- Apps: **1Password**, **Obsidian**, **Slack**, **Signal**, **Telegram** (the native macOS app), and the **Proton** desktop apps (see [Proton](#proton)).
 - DB GUI: **TablePlus** (and optional Postico).
 - Issue tracker: **Linear**.
 
@@ -151,7 +154,7 @@ git remote add origin https://origin.cursor.com/{owner}/{repo}.git
 
 ## Proton
 
-`pass-cli` and `proton-drive` are installed by bootstrap. Desktop apps (Pass, Drive, Mail, VPN) stay commented in the Brewfile — uncomment if you want them provisioned automatically.
+`pass-cli` and `proton-drive` are installed by bootstrap. The desktop apps Pass, VPN, Drive and Mail are installed by the Brewfile; Mail Bridge stays commented out.
 
 ```bash
 pass-cli login
@@ -210,7 +213,7 @@ gh auth login
 gh auth setup-git
 ```
 
-If you use 1Password’s SSH/GPG agent, follow 1Password docs and skip `gpg` key generation here. A `1password` / `1password-cli` pair is commented in the Brewfile.
+If you use 1Password’s SSH/GPG agent, follow 1Password docs and skip `gpg` key generation here. 1Password is installed by the Brewfile; only its CLI (`1password-cli`) is commented out.
 
 **Signing key first:** `commit.gpgsign = true` makes every commit fail on a machine with no signing key. Copy `.gitconfig.sample` only after a key exists (or after you have set `commit.gpgsign` to `false` in the copy).
 
@@ -271,7 +274,7 @@ git diff claude/deny-rules.json    # read every added line before committing
 
 ### Client profile
 
-`./scripts/setup-machine.sh --client` is for the laptop you travel with. Homebrew installs what it can (`configs/Brewfile.client`): **tmux**, **mosh**, **gh**, **Obsidian**, **Slack**, and the **Claude** desktop app. It uses `--no-upgrade`, so a re-run installs only what is missing and never upgrades anything. Then it lists what only you can do:
+`./scripts/setup-machine.sh --client` is for the laptop you travel with. Homebrew installs what it can (`configs/Brewfile.client`): **tmux**, **mosh**, **gh**, **Obsidian**, **Slack**, and the **Claude** desktop app. Obsidian and Slack are now in the main Brewfile too. It uses `--no-upgrade`, so a re-run installs only what is missing and never upgrades anything. Then it lists what only you can do:
 
 - **WireGuard client**: Mac App Store only (there is no Homebrew cask; the `wireguard-tools` formula is the CLI, not the app that imports Firewalla profiles). Install it, import the profile from the Firewalla app, add `MTU = 1280` to the tunnel's `[Interface]` section, and test it from a phone hotspot. The default MTU (1420) stalls large responses on hotel, hotspot and some cellular networks, while SSH keeps working: the server answers `200` and then no bytes of the page arrive.
 - Sign in to Slack, Obsidian and Claude once, and point Obsidian at the vault.
@@ -342,7 +345,7 @@ Order matters: bootstrap first (it installs `mise`, `gh`, `pass-cli`), sign-ins 
 
 1. `xcode-select --install`
 2. `git clone` this repo, `cd` into it.
-3. `./scripts/bootstrap.sh` — Homebrew, Brewfile, shell hooks, native CLIs. Answer the Dock and Hot Corners prompts (default yes). ~10 min, mostly downloads.
+3. `./scripts/bootstrap.sh` — Homebrew, Brewfile, shell hooks, native CLIs. Answer the Dock, Dock auto-hide and Hot Corners prompts (default yes). ~10 min, mostly downloads.
 4. New terminal (`exec zsh`).
 5. Sign in: `gh auth login && gh auth setup-git`, `origin auth login`, `pass-cli login`, `proton-drive auth login`.
 6. `./scripts/setup-machine.sh` — answer the `machine.conf` prompts (git name, hosts, folder emails, mise pins, env var names). It generates the SSH key, writes the host aliases, includeIf blocks, PATH block, pins mise tools, and merges the Claude Code deny rules. Add `--server` on a machine that runs unattended (also creates the env file) or `--client` on a travel laptop (installs the client apps).
@@ -364,7 +367,7 @@ Order matters: bootstrap first (it installs `mise`, `gh`, `pass-cli`), sign-ins 
 - **Docker performance**: Try **OrbStack** first; if you prefer FOSS, **Colima** is solid (`brew install colima`).
 - **Bun installation**: Bun is installed via `mise use -g bun@latest`, not Homebrew. This is the recommended way to install bun.
 - **Mise config not trusted**: The bootstrap script should handle this automatically. If you see trust errors, run `mise trust` in the repo directory.
-- **`command not found: corepack`**: Node 25 and later do not ship corepack (`node@lts`, 24 today, still does). Run `npm install -g corepack`, then `corepack enable`.
+- **`command not found: corepack`**: Node 25 and later, which includes the current LTS, ship no corepack. Run `npm install -g corepack && corepack enable`.
 - **A cask fails during bootstrap (`brew bundle`)**: an app you installed by hand before bootstrap makes its cask fail, because the app already exists. Bootstrap now carries on to the Dock and Hot Corners prompts and prints a warning again after "Bootstrap complete." with the retry command (`brew bundle --file=<repo>/Brewfile`). The app you installed is left as it is.
 - **Tools not available after bootstrap**: After running bootstrap, start a new terminal session (or run `exec zsh`) so that mise and other tools are activated. The bootstrap script adds hooks to `~/.zshrc`, but they only load in new shells.
 - **Homebrew not found in terminal**: The setup adds Homebrew to both `~/.zprofile` and `~/.zshrc` for compatibility. If `brew` isn't available, try starting a new terminal or running `eval "$(/opt/homebrew/bin/brew shellenv)"` manually.
@@ -374,6 +377,9 @@ Order matters: bootstrap first (it installs `mise`, `gh`, `pass-cli`), sign-ins 
 - **Dock still full of default apps**: Re-run bootstrap and answer `y` at the Dock prompt, or run:
   `defaults write com.apple.dock persistent-apps -array && defaults write com.apple.dock recent-apps -array && defaults write com.apple.dock show-recents -bool false && killall Dock`
   That removes pinned app icons (left of the divider) and turns off suggested/recent apps. Open apps still show while running; Downloads and Trash stay.
+- **Dock does not hide**: Re-run bootstrap and answer `y` at the Dock auto-hide prompt, or run:
+  `defaults write com.apple.dock autohide -bool true && killall Dock`
+  The Dock then stays hidden until the pointer reaches the bottom of the screen.
 - **Hot Corners not set**: Re-run bootstrap and answer `y` at the Hot Corners prompt, or run:
   `defaults write com.apple.dock wvous-tl-corner -int 5 && defaults write com.apple.dock wvous-tl-modifier -int 0 && defaults write com.apple.dock wvous-tr-corner -int 4 && defaults write com.apple.dock wvous-tr-modifier -int 0 && defaults write com.apple.dock wvous-br-corner -int 2 && defaults write com.apple.dock wvous-br-modifier -int 0 && killall Dock`
   Top-left Screen Saver, top-right Desktop, bottom-right Mission Control. Bottom-left is left alone.

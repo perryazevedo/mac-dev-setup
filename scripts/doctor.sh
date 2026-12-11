@@ -68,6 +68,18 @@ check_cask grok-bot
 check_cask linear
 check_cask orbstack
 check_cask ghostty
+check_cask brave-browser
+check_cask google-chrome
+check_cask firefox@developer-edition
+check_cask obsidian
+check_cask telegram
+check_cask 1password
+check_cask slack
+check_cask signal
+check_cask proton-pass
+check_cask protonvpn
+check_cask proton-drive
+check_cask proton-mail
 
 echo
 echo "-- PATH --"
